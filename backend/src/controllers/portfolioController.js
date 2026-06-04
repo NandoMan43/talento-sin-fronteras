@@ -1,5 +1,5 @@
-const path = require('path')
 const { Project, User } = require('../models')
+const { validarProyecto } = require('../validators/projectValidator')
 
 const incluirCreador = {
   model: User,
@@ -8,7 +8,12 @@ const incluirCreador = {
 }
 
 /**
- * GET /api/portfolio — lista pública de proyectos con creador
+ * Lista todos los proyectos del portafolio público con datos del creador.
+ * @async
+ * @function listar
+ * @param {import('express').Request} _req
+ * @param {import('express').Response} res - 200 con array de proyectos, o 500
+ * @returns {Promise<void>}
  */
 const listar = async (req, res) => {
   try {
@@ -25,7 +30,12 @@ const listar = async (req, res) => {
 }
 
 /**
- * GET /api/portfolio/:id — detalle público
+ * Obtiene el detalle de un proyecto por su identificador.
+ * @async
+ * @function obtenerPorId
+ * @param {import('express').Request} req - Params: id (UUID)
+ * @param {import('express').Response} res - 200 con proyecto, 404 si no existe, o 500
+ * @returns {Promise<void>}
  */
 const obtenerPorId = async (req, res) => {
   try {
@@ -47,28 +57,24 @@ const obtenerPorId = async (req, res) => {
 }
 
 /**
- * POST /api/portfolio — creación (JWT + multipart)
+ * Crea un nuevo proyecto asociado al usuario autenticado.
+ * @async
+ * @function crear
+ * @param {import('express').Request} req - Body multipart: titulo, descripcion, categoria; req.file opcional
+ * @param {import('express').Response} res - 201 con proyecto creado, o 400/401/500
+ * @returns {Promise<void>}
  */
 const crear = async (req, res) => {
   try {
     const { titulo, descripcion, categoria } = req.body
 
-    if (!titulo) {
-      return res.status(400).json({ mensaje: 'El título es obligatorio' })
-    }
-
-    if (!categoria) {
-      return res.status(400).json({ mensaje: 'La categoría es obligatoria' })
-    }
-
-    const categoriasValidas = ['diseño', 'desarrollo', 'musica', 'arte', 'otro']
-    if (!categoriasValidas.includes(categoria)) {
-      return res.status(400).json({ mensaje: 'Categoría no válida' })
+    const validacion = validarProyecto({ titulo, descripcion, categoria })
+    if (!validacion.valido) {
+      return res.status(400).json({ mensaje: validacion.mensaje })
     }
 
     let imagenUrl = null
     if (req.file) {
-      // Ruta relativa servida por express.static (ej. /uploads/nombre.png)
       imagenUrl = `/uploads/${req.file.filename}`
     }
 

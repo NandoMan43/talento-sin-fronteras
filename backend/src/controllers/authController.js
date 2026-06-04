@@ -1,13 +1,11 @@
-const bcrypt = require('bcryptjs')
-const jwt = require('jsonwebtoken')
 const { User } = require('../models')
+const { hashearPassword, verificarPassword, generarToken } = require('../utils/authUtils')
 
-const generarToken = (usuario) => {
-  return jwt.sign({ id: usuario.id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  })
-}
-
+/**
+ * Elimina la contraseña del objeto usuario antes de enviarlo al cliente.
+ * @param {import('../models/User')} usuario - Instancia o objeto de usuario
+ * @returns {Object} Usuario sin campo password
+ */
 const usuarioSinPassword = (usuario) => {
   const u = usuario.toJSON ? usuario.toJSON() : { ...usuario }
   delete u.password
@@ -15,7 +13,12 @@ const usuarioSinPassword = (usuario) => {
 }
 
 /**
- * POST /api/auth/register
+ * Registra un nuevo usuario en la plataforma.
+ * @async
+ * @function register
+ * @param {import('express').Request} req - Body: nombre, email, password, rol (opcional)
+ * @param {import('express').Response} res - 201 con token y usuario, o 400/409/500
+ * @returns {Promise<void>}
  */
 const register = async (req, res) => {
   try {
@@ -27,10 +30,10 @@ const register = async (req, res) => {
 
     const existente = await User.findOne({ where: { email } })
     if (existente) {
-      return res.status(409).json({ mensaje: 'El correo ya está registrado' })
+      return res.status(400).json({ mensaje: 'El correo ya está registrado' })
     }
 
-    const passwordHash = await bcrypt.hash(password, 10)
+    const passwordHash = await hashearPassword(password)
     const rolValido = rol === 'empresa' ? 'empresa' : 'creador'
 
     const usuario = await User.create({
@@ -53,7 +56,12 @@ const register = async (req, res) => {
 }
 
 /**
- * POST /api/auth/login
+ * Inicia sesión con email y contraseña.
+ * @async
+ * @function login
+ * @param {import('express').Request} req - Body: email, password
+ * @param {import('express').Response} res - 200 con token y usuario, o 400/401/500
+ * @returns {Promise<void>}
  */
 const login = async (req, res) => {
   try {
@@ -68,7 +76,7 @@ const login = async (req, res) => {
       return res.status(401).json({ mensaje: 'Credenciales incorrectas' })
     }
 
-    const coincide = await bcrypt.compare(password, usuario.password)
+    const coincide = await verificarPassword(password, usuario.password)
     if (!coincide) {
       return res.status(401).json({ mensaje: 'Credenciales incorrectas' })
     }
@@ -86,7 +94,12 @@ const login = async (req, res) => {
 }
 
 /**
- * GET /api/auth/me (requiere JWT)
+ * Devuelve el perfil del usuario autenticado (requiere JWT previo en middleware).
+ * @async
+ * @function me
+ * @param {import('express').Request} req - req.usuario adjunto por authMiddleware
+ * @param {import('express').Response} res - 200 con usuario, o 500
+ * @returns {Promise<void>}
  */
 const me = async (req, res) => {
   try {

@@ -1,7 +1,18 @@
 const { DataTypes } = require('sequelize')
 const sequelize = require('../config/database')
 
-// Proyecto publicado en el portafolio
+/**
+ * Modelo Sequelize de proyecto publicado en el portafolio.
+ * @typedef {Object} ProjectAttributes
+ * @property {string} id - UUID primario
+ * @property {string} titulo - Título del proyecto
+ * @property {string|null} descripcion - Descripción opcional
+ * @property {'diseño'|'desarrollo'|'musica'|'arte'|'otro'} categoria - Categoría creativa
+ * @property {string|null} imagen_url - Ruta relativa de imagen en /uploads
+ * @property {string} userId - FK al creador (User)
+ */
+
+/** @type {import('sequelize').ModelCtor<import('sequelize').Model<ProjectAttributes>>} */
 const Project = sequelize.define(
   'Project',
   {

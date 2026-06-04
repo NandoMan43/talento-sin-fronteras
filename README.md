@@ -11,7 +11,9 @@ Plataforma digital para conectar creadores, artistas y makers latinoamericanos c
 | Auth | JWT (`jsonwebtoken`), contraseñas con `bcryptjs` |
 | Archivos | Multer (carpeta `backend/uploads`) |
 
-Herramientas de calidad: ESLint, Prettier.
+Herramientas de calidad: ESLint, Prettier, Jest, Playwright, Swagger, JSDoc, Docker, GitHub Actions.
+
+**Producción (placeholder):** [https://talento-sin-fronteras.vercel.app](https://talento-sin-fronteras.vercel.app) — actualiza esta URL cuando despliegues.
 
 ## Requisitos previos
 
@@ -97,6 +99,76 @@ Categorías válidas: `diseño`, `desarrollo`, `musica`, `arte`, `otro`.
 
 Salud del servidor: `GET /api/health`.
 
+### Documentación interactiva (Swagger)
+
+Con el backend en ejecución, abre **http://localhost:3000/api/docs** para explorar y probar los endpoints. El JSON OpenAPI está en `GET /api/docs.json`.
+
+## Pruebas
+
+### Backend — unitarias e integración (Jest)
+
+```bash
+cd backend
+npm install
+npm test              # Todas las pruebas con cobertura (umbral 85%)
+npm run test:unit     # Solo tests/unit
+npm run test:integration  # Solo tests/integration (mocks de Sequelize)
+```
+
+Variables de entorno de prueba se cargan desde `backend/tests/setup.js`. Las pruebas de integración **no requieren PostgreSQL** (usan `jest.mock()` sobre los modelos).
+
+### E2E (Playwright)
+
+Desde la raíz del repositorio (requiere PostgreSQL en ejecución para el backend):
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright arranca automáticamente backend (`:3000`) y frontend (`:5173`) si no están activos. Configuración: `playwright.config.js`.
+
+### Documentación de código (JSDoc)
+
+```bash
+cd backend
+npm run docs
+```
+
+Salida en `backend/docs/jsdoc/`.
+
+## Docker
+
+1. Copia las variables de entorno:
+
+```bash
+cp .env.docker.example .env
+# Edita JWT_SECRET y contraseñas
+```
+
+2. Levanta los tres servicios (PostgreSQL, API, frontend con nginx):
+
+```bash
+docker-compose up --build
+```
+
+| Servicio | URL |
+|----------|-----|
+| Frontend | http://localhost |
+| API | http://localhost:3000 |
+| Swagger | http://localhost:3000/api/docs |
+| PostgreSQL | `localhost:5432` |
+
+El frontend en Docker hace proxy de `/api` y `/uploads` hacia el contenedor `backend`.
+
+## CI/CD
+
+- **CI** (`.github/workflows/ci.yml`): en cada push/PR a `main` y `develop` ejecuta lint, pruebas Jest con cobertura (artefacto `coverage-report`) y build del frontend.
+- **Deploy** (`.github/workflows/deploy.yml`): tras un CI exitoso en `main`, despliega frontend en Vercel y backend en Railway.
+
+Secrets requeridos en GitHub: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `RAILWAY_TOKEN`.
+
 ## Estructura del proyecto
 
 ```
@@ -111,8 +183,15 @@ talento-sin-fronteras/
 │   │   │   ├── Project.js
 │   │   │   └── index.js    # asociaciones User ↔ Project
 │   │   ├── routes/
+│   │   ├── createApp.js
 │   │   └── app.js
-│   ├── uploads/          # Archivos subidos (gitignored salvo .gitkeep)
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── integration/
+│   ├── uploads/
+│   ├── Dockerfile
+│   ├── jest.config.js
+│   ├── jsdoc.config.json
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
@@ -125,7 +204,12 @@ talento-sin-fronteras/
 │   │   └── main.jsx
 │   ├── index.html
 │   └── package.json
-├── package.json          # lint y formato (opcional)
+├── tests/e2e/            # Playwright
+├── .github/workflows/    # ci.yml, deploy.yml
+├── docker-compose.yml
+├── .env.docker.example
+├── playwright.config.js
+├── package.json          # lint, formato y E2E
 ├── .eslintrc.js
 ├── .prettierrc
 └── README.md

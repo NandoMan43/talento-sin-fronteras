@@ -1,16 +1,19 @@
-{
-  "name": "talento-sin-fronteras",
-  "private": true,
-  "description": "Herramientas de lint y formato del monorepo",
-  "scripts": {
-    "lint": "eslint backend/src frontend/src --ext .js,.jsx",
-    "format": "prettier --write \"backend/**/*.js\" \"frontend/**/*.{js,jsx}\" \".eslintrc.js\""
-  },
-  "devDependencies": {
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-react": "^7.34.0",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "prettier": "^3.2.5"
-  }
-}
+{
+  "name": "talento-sin-fronteras",
+  "private": true,
+  "description": "Herramientas de lint, formato y pruebas E2E del monorepo",
+  "scripts": {
+    "lint": "eslint backend/src frontend/src --ext .js,.jsx",
+    "format": "prettier --write \"backend/**/*.js\" \"frontend/**/*.{js,jsx}\" \".eslintrc.js\"",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.34.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "prettier": "^3.2.5"
+  }
+}

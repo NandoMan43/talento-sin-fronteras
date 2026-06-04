@@ -5,3 +5,8 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 .DS_Store
 *.log
+backend/coverage
+backend/docs/jsdoc
+test-results
+playwright-report
+playwright/.cache

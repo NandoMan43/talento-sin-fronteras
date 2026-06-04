@@ -1,0 +1,17 @@
+{
+  "source": {
+    "include": ["src/controllers", "src/middlewares", "src/models", "src/utils", "src/validators"],
+    "includePattern": ".+\\.js$",
+    "exclude": ["node_modules"]
+  },
+  "opts": {
+    "destination": "./docs/jsdoc",
+    "recurse": true,
+    "readme": "none"
+  },
+  "plugins": [],
+  "templates": {
+    "cleverLinks": true,
+    "monospaceLinks": true
+  }
+}

@@ -1,7 +1,17 @@
 const { DataTypes } = require('sequelize')
 const sequelize = require('../config/database')
 
-// Usuario de la plataforma (creador o empresa)
+/**
+ * Modelo Sequelize de usuario de la plataforma (creador o empresa).
+ * @typedef {Object} UserAttributes
+ * @property {string} id - UUID primario
+ * @property {string} nombre - Nombre visible del usuario
+ * @property {string} email - Correo único
+ * @property {string} password - Hash bcrypt (nunca se expone en API)
+ * @property {'creador'|'empresa'} rol - Tipo de cuenta
+ */
+
+/** @type {import('sequelize').ModelCtor<import('sequelize').Model<UserAttributes>>} */
 const User = sequelize.define(
   'User',
   {
