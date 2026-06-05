@@ -1,40 +1,35 @@
 module.exports = {
-  root: true,
   env: {
-    es2022: true,
+    browser: true,
+    es2021: true,
+    node: true,
   },
-  extends: ['eslint:recommended', 'prettier'],
+  extends: [
+    'eslint:recommended',
+    'plugin:react/recommended',
+    'plugin:react-hooks/recommended',
+    'prettier',
+  ],
+  plugins: ['react', 'react-hooks'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
+    ecmaFeatures: { jsx: true },
+  },
+  settings: {
+    react: { version: 'detect' },
+  },
+  rules: {
+    'react/prop-types': 'off',
+    'react/react-in-jsx-scope': 'off',
+    'no-unused-vars': 'warn',
+    'no-console': 'off',
   },
   overrides: [
     {
       files: ['backend/**/*.js'],
-      env: {
-        node: true,
-      },
-    },
-    {
-      files: ['frontend/**/*.{js,jsx}'],
-      env: {
-        browser: true,
-      },
-      extends: ['plugin:react/recommended', 'plugin:react-hooks/recommended'],
-      plugins: ['react', 'react-hooks'],
-      settings: {
-        react: {
-          version: 'detect',
-        },
-      },
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true,
-        },
-      },
-      rules: {
-        'react/react-in-jsx-scope': 'off',
-      },
+      env: { node: true, browser: false },
+      rules: { 'react/prop-types': 'off' },
     },
   ],
 }
